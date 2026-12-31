@@ -2,9 +2,15 @@
 
 ## Canlı Site
 
+- **Vercel:** https://erkezkoy-plise-perde.vercel.app/
 - **GitHub Pages:** https://mklkrbck.github.io/Erkezkoy-Plise-Perde/
 - Giriş: `admin / 1234` (Ayarlar → Yönetici Hesabı'ndan değiştirilir)
 - Veriler tarayıcının localStorage'ında tutulur; cihazlar arasında senkronizasyon için Supabase entegrasyonu aşağıda anlatılmıştır.
+
+## Güncelleme (Yeniden Yayın)
+
+- Kaynak dosyaları GitHub `main` dalına itin: GitHub Pages otomatik güncellenir.
+- Vercel için: `dist/index.html` dosyasını Vercel'e yeniden yükleyin (API veya panelden).
 
 ## Neler değişti?
 
@@ -31,7 +37,7 @@
 ## İlk giriş ve veri aktarımı
 
 - Yeni kurulumda yönetici e-postası ve şifresiyle giriş yapılır.
-- Eski program için Ayarlar → Yedekleme → JSON yedeşimi indirilir.
+- Eski program için Ayarlar → Yedekleme → JSON yedeğini indirin.
 - Yeni web uygulamasına giriş yaptıktan sonra Ayarlar → Yedekten Dön (import) ile JSON dosyası seçilir; onay verilirse kayıtlar buluta aktarılır.
 - İlk girişten sonra kayıtlar tüm cihazlarda aynı Supabase hesabıyla görünür.
 - Supabase ve hosting hesapları tek seferde kurulumla etkinleştirmeniz gerekir.
