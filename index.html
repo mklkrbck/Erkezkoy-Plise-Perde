@@ -71,6 +71,14 @@
   .savepin{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:7px;font-weight:600}
   .dot{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 7px #34d399}
   .dot.warn{background:var(--amber);box-shadow:0 0 7px var(--amber)}
+  .cloudpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);background:#f1f5f9;border:1px solid var(--line);padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .cloudpill .cdot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:0 0 auto}
+  .cloudpill.ok .cdot{background:#16a34a;box-shadow:0 0 6px #16a34a}
+  .cloudpill.busy .cdot{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+  .cloudpill.err .cdot{background:var(--red);box-shadow:0 0 6px var(--red)}
+  .cloudpill.warn .cdot{background:var(--orange);box-shadow:0 0 6px var(--orange)}
+  .cloudbtn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .cloud-status{display:flex;align-items:center;font-size:13.5px;color:var(--ink);background:var(--blue-soft);border:1px solid #d6e6f7;border-radius:12px;padding:10px 13px;margin-top:4px}
   /* ================= SİMLER ================= */
   .ic{
     width:16px;height:16px;flex:none;display:inline-block;
@@ -438,7 +446,7 @@
   table.mini tr.on td{background:var(--blue-soft)}
   table.mini tr.on td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
   @media(max-width:1350px){.appname{display:none}}
-  @media(max-width:1150px){.savepin{display:none}}
+  @media(max-width:1150px){.savepin,.cloudpill{display:none}}
   @media(max-width:1000px){#ptag{display:none}}
 
   @media print{
@@ -512,6 +520,9 @@ try{
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+  <symbol id="i-cloudup" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/><polyline points="16 16 12 12 8 16"/></symbol>
+  <symbol id="i-clouddown" viewBox="0 0 24 24"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/><polyline points="8 17 12 21 16 17"/></symbol>
 </svg>
 
 <!-- ================= GİRİŞ EKRANI ================= -->
@@ -552,6 +563,7 @@ try{
   <div class="spacer"></div>
 
   <div class="savepin"><span class="dot" id="saveDot"></span><span id="saveText">Kaydedildi</span></div>
+  <span class="cloudpill" id="cloudPill" title="Bulut senkron durumu"><span class="cdot"></span><span id="cloudPillText">Bulut: hazır değil</span></span>
   <button class="btn save" id="btnKaydet"><svg class="ic"><use href="#i-save"/></svg>Kaydet</button>
   <button class="btn plain small" id="btnLogout" title="Oturumu kapat"><svg class="ic sm"><use href="#i-logout"/></svg>Çıkış</button>
 </header>
@@ -921,6 +933,22 @@ try{
 
     <div class="cols">
       <div class="panel">
+        <h3><svg class="ic sm"><use href="#i-cloud"/></svg>Bulut Senkronizasyonu (Supabase)</h3>
+        <div class="hint" style="margin-bottom:11px">
+          Kayıtlarınız internet üzerinden güvenli veritabanında saklanır. Farklı cihazlardan aynı bağlantıyla
+          açtığınızda veriler otomatik olarak eşitlenir; tarayıcı verilerini temizleseniz bile kayıtlar bulutta kalır.
+        </div>
+        <div class="cloud-status" id="cloudStatusLine"><span class="cdot" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;background:#94a3b8"></span><b>Başlatılıyor…</b></div>
+        <div class="cloudbtn-row">
+          <button class="btn save" id="btnCloudPush" style="background:linear-gradient(180deg,#2279bd,#1f6fb2);box-shadow:0 3px 10px rgba(31,111,178,.3)"><svg class="ic sm"><use href="#i-cloudup"/></svg>Şimdi Buluta Kaydet</button>
+          <button class="btn plain" id="btnCloudPull"><svg class="ic sm"><use href="#i-clouddown"/></svg>Buluttan Veriyi Çek</button>
+        </div>
+        <div class="hint" id="cloudDetail" style="margin-top:11px">Bulut bağlantısı kuruluyor…</div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
         <h3><svg class="ic sm"><use href="#i-user"/></svg>Yönetici Hesabı</h3>
         <div class="hint" style="margin-bottom:11px">Programa girişte kullanılan kullanıcı adı ve şifre. Değişiklik anında kaydedilir.</div>
         <div class="fld2">
@@ -1130,6 +1158,7 @@ function save(immediate, forceHistory){
   const run = ()=>{
     try{
       localStorage.setItem(KEY, JSON.stringify(state));
+      try{ cloudSchedulePush(); }catch(ce){}
       if (forceHistory) pushHistory(true);
       if (dot){ dot.classList.remove('warn'); txt.textContent = 'Kaydedildi • ' + new Date().toLocaleTimeString('tr-TR'); }
       if (autoFileHandle) scheduleAutoFileSave();
@@ -1174,6 +1203,285 @@ function pushHistory(force){
   while (h.length > 40) h.pop();
   try{ localStorage.setItem(HKEY, JSON.stringify(h)); }catch(e){}
   renderHistory();
+}
+
+/* =========================================================
+   BULUT SENKRONİZASYONU — Supabase (PostgreSQL + RLS)
+   Tek yönetici / tek veri satırı modeli.
+   NOT: İstemciye gömülü servis hesabı, RLS sayesinde yalnızca
+   kendi app_data satırına erişir. Çok kullanıcılı gerçek hesap
+   yönetimi için Supabase Auth e-posta/şifre akışına geçilmelidir.
+   ========================================================= */
+const CLOUD = {
+  url: 'https://mjipmlhejonmevnutiev.supabase.co',
+  anon: 'sb_publishable_ch7qy7YJlhYFf1_xmU7byQ_JdL75_H2',
+  email: 'bulut@panel-takip.app',
+  pass: 'Pt2026BulutX9Qm7Wz!',
+  table: 'app_data'
+};
+const CLOUD_META_KEY = 'gelirGiderCloudMeta_v1';
+const cloud = {
+  enabled: !!(CLOUD.url && /^https:\/\//.test(CLOUD.url) && CLOUD.anon && CLOUD.email),
+  token: null, uid: null, rowId: null,
+  online: false, busy: false,
+  startPromise: null, pushTimer: null
+};
+
+function cloudMeta(){ try{ return JSON.parse(localStorage.getItem(CLOUD_META_KEY) || '{}'); }catch(e){ return {}; } }
+function cloudMetaSet(p){ try{ localStorage.setItem(CLOUD_META_KEY, JSON.stringify(Object.assign(cloudMeta(), p))); }catch(e){} }
+
+function cloudHash(s){
+  const str = JSON.stringify(s || {});
+  let h = 5381;
+  for (let i = 0; i < str.length; i++){ h = ((h << 5) + h + str.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(36) + ':' + str.length;
+}
+function stateEmpty(s){
+  if (!s) return true;
+  return ((s.siparisler || []).length + (s.odemeler || []).length + (s.giderler || []).length + (s.aylar || []).length) === 0;
+}
+function cloudBundle(){
+  return {
+    app: 'ErkezkoyPlisePerde',
+    v: 2,
+    updatedAt: new Date().toISOString(),
+    state: state,
+    history: getHistory(),
+    auth: localStorage.getItem(AUTH_KEY) || null
+  };
+}
+function cloudApplyBundle(b){
+  if (!b || typeof b !== 'object') return false;
+  const incoming = b.state || b.veri || (Array.isArray(b.siparisler) ? b : null);
+  if (!incoming) return false;
+  state = migrate(incoming);
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  if (Array.isArray(b.history)){ try{ localStorage.setItem(HKEY, JSON.stringify(b.history)); }catch(e){} }
+  if (b.auth){ try{ localStorage.setItem(AUTH_KEY, b.auth); }catch(e){} }
+  return true;
+}
+function cloudRefreshUI(){
+  load();
+  selectedMonth = null; selYear = null;
+  renderAll();
+  renderHistory();
+  renderAuthInfo();
+}
+function setCloudStatus(kind, msg){
+  const pill = $('#cloudPill'), txt = $('#cloudPillText');
+  const line = $('#cloudStatusLine'), detail = $('#cloudDetail');
+  const map = {
+    off:        { cls: '',     label: 'Bulut: kapalı',       dot: '#94a3b8', bold: 'Kapalı' },
+    connecting: { cls: 'busy', label: 'Bulut: bağlanıyor…',  dot: '#f59e0b', bold: 'Bağlanıyor…' },
+    ok:         { cls: 'ok',   label: 'Bulut: bağlı',        dot: '#16a34a', bold: 'Bağlı' },
+    synced:     { cls: 'ok',   label: 'Bulut: güncel',        dot: '#16a34a', bold: 'Senkronize' },
+    busy:       { cls: 'busy', label: 'Bulut: kaydediliyor…',dot: '#f59e0b', bold: 'Kaydediliyor…' },
+    error:      { cls: 'err',  label: 'Bulut: çevrimdışı',   dot: '#dc2626', bold: 'Bağlantı sorunu' },
+    conflict:   { cls: 'warn', label: 'Bulut: çakışma',      dot: '#f97316', bold: 'Veri çakışması' }
+  };
+  const m = map[kind] || map.off;
+  if (pill){ pill.className = 'cloudpill ' + m.cls; pill.title = msg || m.label; }
+  if (txt) txt.textContent = m.label;
+  if (line){
+    line.innerHTML = '<span class="cdot" style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;background:' + m.dot + '"></span><b>' + m.bold + '</b>' + (msg ? ' — ' + esc(msg) : '');
+  }
+  if (detail){
+    const meta = cloudMeta();
+    const son = meta.lastPushAt ? new Date(meta.lastPushAt).toLocaleString('tr-TR') : '—';
+    detail.innerHTML = 'Son bulut kaydı: <b>' + son + '</b><br>' +
+      'Veriler Supabase PostgreSQL üzerinde, satır düzeyinde güvenlik (RLS) ile yalnızca bu uygulamaya ait hesap tarafından okunup yazılır. ' +
+      'İnternet kesintisinde kayıtlar bu tarayıcıda bekler; bağlantı dönünce “Şimdi Buluta Kaydet” ile gönderilebilir.';
+  }
+}
+
+async function cloudLogin(){
+  const r = await fetch(CLOUD.url + '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: { apikey: CLOUD.anon, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: CLOUD.email, password: CLOUD.pass })
+  });
+  if (!r.ok){
+    let det = '';
+    try{ const e = await r.json(); det = e.error_description || e.msg || e.message || ''; }catch(_){}
+    throw new Error('Bulut girişi reddedildi (' + r.status + ') ' + det);
+  }
+  const j = await r.json();
+  cloud.token = j.access_token;
+  cloud.uid = j.user && j.user.id;
+  return j;
+}
+async function cloudFetch(path, options){
+  options = options || {};
+  const build = (token) => {
+    const h = Object.assign({ apikey: CLOUD.anon }, options.headers || {});
+    if (token) h.Authorization = 'Bearer ' + token;
+    return Object.assign({}, options, { headers: h });
+  };
+  let res = await fetch(CLOUD.url + path, build(cloud.token));
+  if (res.status === 401){
+    await cloudLogin();
+    res = await fetch(CLOUD.url + path, build(cloud.token));
+  }
+  return res;
+}
+async function cloudPullRow(){
+  const res = await cloudFetch('/rest/v1/app_data?select=id,data,updated_at&order=updated_at.desc&limit=1', { method: 'GET' });
+  if (!res.ok) throw new Error('Bulut okuma hatası: ' + res.status);
+  const rows = await res.json();
+  return (rows && rows[0]) || null;
+}
+async function cloudPushNow(){
+  if (!cloud.enabled) return;
+  if (cloud.busy) return;
+  cloud.busy = true;
+  setCloudStatus('busy');
+  try{
+    if (!cloud.token) await cloudLogin();
+    const payload = cloudBundle();
+    const meta = cloudMeta();
+    let rowId = cloud.rowId || meta.rowId || null;
+    let saved = null;
+    if (rowId){
+      const res = await cloudFetch('/rest/v1/app_data?id=eq.' + encodeURIComponent(rowId), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ data: payload })
+      });
+      if (res.ok){ const arr = await res.json(); saved = arr && arr[0]; }
+      else if (res.status === 404 || res.status === 403){ rowId = null; }
+      else { throw new Error('Bulut yazma hatası: ' + res.status + ' ' + (await res.text()).slice(0, 160)); }
+    }
+    if (!rowId){
+      const res = await cloudFetch('/rest/v1/app_data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ user_id: cloud.uid, data: payload })
+      });
+      if (!res.ok) throw new Error('Bulut oluşturma hatası: ' + res.status + ' ' + (await res.text()).slice(0, 160));
+      const arr = await res.json();
+      saved = arr && arr[0];
+    }
+    if (saved && saved.id) cloud.rowId = saved.id;
+    const now = Date.now();
+    cloudMetaSet({ rowId: cloud.rowId, lastPushAt: now, lastPushHash: cloudHash(state) });
+    cloud.online = true;
+    setCloudStatus('synced');
+  }catch(e){
+    cloud.online = false;
+    setCloudStatus('error', e.message);
+    console.warn('[cloudPush]', e);
+    throw e;
+  }finally{
+    cloud.busy = false;
+  }
+}
+function cloudPush(immediate){
+  if (!cloud.enabled) return Promise.resolve();
+  clearTimeout(cloud.pushTimer);
+  if (immediate) return cloudPushNow().catch(e => { toast('Buluta kaydedilemedi: ' + e.message); });
+  return new Promise(resolve => {
+    cloud.pushTimer = setTimeout(() => {
+      const go = () => cloudPushNow().then(resolve).catch(() => resolve());
+      if (cloud.startPromise) cloud.startPromise.then(go).catch(go); else go();
+    }, 1200);
+  });
+}
+function cloudSchedulePush(){ return cloudPush(false); }
+
+async function cloudManualPull(){
+  if (!confirm('Buluttaki veriler bu cihazdaki verilerin üzerine yazılacak. Devam edilsin mi?')) return;
+  try{
+    setCloudStatus('connecting');
+    if (!cloud.token) await cloudLogin();
+    const row = await cloudPullRow();
+    if (!row){ toast('Bulutta kayıtlı veri bulunamadı'); setCloudStatus('ok'); return; }
+    cloud.rowId = row.id;
+    cloudApplyBundle(row.data);
+    cloudRefreshUI();
+    cloudMetaSet({ rowId: row.id, lastPullAt: Date.now(), lastPushHash: cloudHash(state) });
+    setCloudStatus('synced');
+    toast('Buluttaki veriler bu cihaza yüklendi ✓');
+  }catch(e){
+    setCloudStatus('error', e.message);
+    toast('Buluttan alınamadı: ' + e.message);
+  }
+}
+
+async function cloudInit(){
+  if (!cloud.enabled){ setCloudStatus('off'); return; }
+  setCloudStatus('connecting');
+  cloud.startPromise = (async () => {
+    try{
+      await cloudLogin();
+      const row = await cloudPullRow();
+      const meta = cloudMeta();
+      const localRaw = localStorage.getItem(KEY);
+      let localParsed = null;
+      try{ localParsed = localRaw ? JSON.parse(localRaw) : null; }catch(e){}
+      const localEmpty = stateEmpty(localParsed);
+
+      if (!row){
+        cloud.rowId = null;
+        if (!localEmpty){ await cloudPushNow(); }
+        else { cloud.online = true; setCloudStatus('ok'); }
+        return;
+      }
+      cloud.rowId = row.id;
+      cloudMetaSet({ rowId: row.id });
+      const cloudData = row.data || {};
+      const cloudState = cloudData.state || (Array.isArray(cloudData.siparisler) ? cloudData : null);
+      const cloudEmpty = stateEmpty(cloudState);
+
+      if (localEmpty){
+        cloudApplyBundle(cloudData);
+        cloudRefreshUI();
+        cloudMetaSet({ lastPullAt: Date.now(), lastPushHash: cloudHash(state) });
+        cloud.online = true; setCloudStatus('synced');
+        return;
+      }
+      if (cloudEmpty){
+        await cloudPushNow();
+        return;
+      }
+      const localHash = cloudHash(localParsed);
+      if (meta.lastPushHash && meta.lastPushHash === localHash){
+        cloudApplyBundle(cloudData);
+        cloudRefreshUI();
+        cloudMetaSet({ lastPullAt: Date.now(), lastPushHash: cloudHash(state) });
+        cloud.online = true; setCloudStatus('synced');
+        return;
+      }
+      setCloudStatus('conflict');
+      const bulutTarih = row.updated_at ? new Date(row.updated_at).toLocaleString('tr-TR') : 'bilinmiyor';
+      const sec = confirm(
+        'Bulutta bu cihazdan farklı bir kayıt seti bulundu (son bulut güncellemesi: ' + bulutTarih + ').\n\n' +
+        'TAMAM = Buluttaki veriler kullanılacak (bu cihazdaki veriler değişir).\n' +
+        'İPTAL = Bu cihazdaki veriler buluta yüklenecek (buluttaki veriler değişir).\n\n' +
+        'Emin değilseniz İPTAL’e basıp önce Ayarlar’dan JSON yedeği alın.'
+      );
+      if (sec){
+        cloudApplyBundle(cloudData);
+        cloudRefreshUI();
+        cloudMetaSet({ lastPullAt: Date.now(), lastPushHash: cloudHash(state) });
+      } else {
+        await cloudPushNow();
+      }
+      cloud.online = true; setCloudStatus('synced');
+    }catch(e){
+      cloud.online = false;
+      setCloudStatus('error', e.message);
+      console.warn('[cloudInit]', e);
+    }
+  })();
+  return cloud.startPromise;
+}
+
+function cloudBindUI(){
+  const b1 = $('#btnCloudPush'), b2 = $('#btnCloudPull');
+  if (b1) b1.addEventListener('click', () => {
+    cloudPush(true).then(() => { if (cloud.online) toast('Veriler buluta kaydedildi ✓'); });
+  });
+  if (b2) b2.addEventListener('click', cloudManualPull);
 }
 
 /* =========================================================
@@ -2246,6 +2554,7 @@ $('#btnPassChange').addEventListener('click', ()=>{
   if (!u){ toast('Kullanıcı adı boş olamaz'); $('#acUser').focus(); return; }
   if (p && p.length < 4){ toast('Şifre en az 4 karakter olmalı'); $('#acPass').focus(); return; }
   try{ localStorage.setItem(AUTH_KEY, b64e(JSON.stringify({u: u, p: p || getAuth().p}))); }catch(e){}
+  try{ cloudSchedulePush(); }catch(ce){}
   renderAuthInfo();
   toast('Hesap güncellendi');
 });
@@ -2495,7 +2804,8 @@ $('#btnExcelExp').addEventListener('click', exportExcel);
 /* =========================================================
    BAŞLAT
 ========================================================= */
-seedIfFirst();
+/* İlk açılışta örnek veri otomatik eklenmez; boş panel açılır.
+   Eski sürümden kalan yerel kayıtlar olduğu gibi korunur ve buluta taşınır. */
 load();
 renderAll();
 renderHistory();
@@ -2503,6 +2813,8 @@ renderAuthInfo();
 applyLock();
 restoreAutoFileHandle();
 updateAutoFileInfo();
+cloudBindUI();
+cloudInit();
 </script>
 </body>
 </html>
