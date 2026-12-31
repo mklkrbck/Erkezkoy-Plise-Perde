@@ -1,6 +1,10 @@
 # Erkezköy Plise Perde — Bulut Gelir/Gider Yönetimi
 
-Bu sırım, mevcut gelir-gider panelini Supabase kimlik doğrulaması ve PostgreSQL bulut veritabanıyla çalışacak şekilde yeniden düzenler. Sipariş, ödeme, gider ve raporlama ekranlar mevcut uygulamadan korunur.
+## Canlı Site
+
+- **GitHub Pages:** https://mklkrbck.github.io/Erkezkoy-Plise-Perde/
+- Giriş: `admin / 1234` (Ayarlar → Yönetici Hesabı'ndan değiştirilir)
+- Veriler tarayıcının localStorage'ında tutulur; cihazlar arasında senkronizasyon için Supabase entegrasyonu aşağıda anlatılmıştır.
 
 ## Neler değişti?
 
@@ -21,6 +25,7 @@ Bu sırım, mevcut gelir-gider panelini Supabase kimlik doğrulaması ve Postgre
 
 - `index.html` — uygulamanın arayüzü ve işlevleri
 - `config.js` — Supabase bağlantı ayarları (yayın sonrası doldurulmalı)
+- `vercel.json` — Vercel için statik site yapılandırması
 - `supabase/schema.sql` — tablo ve RLS güvenlik politikaları
 
 ## İlk giriş ve veri aktarımı
@@ -28,9 +33,9 @@ Bu sırım, mevcut gelir-gider panelini Supabase kimlik doğrulaması ve Postgre
 - Yeni kurulumda yönetici e-postası ve şifresiyle giriş yapılır.
 - Eski program için Ayarlar → Yedekleme → JSON yedeşimi indirilir.
 - Yeni web uygulamasına giriş yaptıktan sonra Ayarlar → Yedekten Dön (import) ile JSON dosyası seçilir; onay verilirse kayıtlar buluta aktarılır.
-- İlk girişten sonra kayıtlar tüm cihramlarda aynı Supabase hesabıyla görünür.
+- İlk girişten sonra kayıtlar tüm cihazlarda aynı Supabase hesabıyla görünür.
 - Supabase ve hosting hesapları tek seferde kurulumla etkinleştirmeniz gerekir.
-- Düzenli olarak uygulamanın JSON/Excel yedeşimini indirin.
+- Düzenli olarak uygulamanın JSON/Excel yedeğini indirin.
 
 ## Güvenlik notları
 
