@@ -1,0 +1,35 @@
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build deployment payload
+        run: |
+          jq -n --rawfile html index.html \
+            '{name:"panel-takip", files:[{file:"/index.html", data:$html}], projectSettings:{framework:null, buildCommand:null, installCommand:null, outputDirectory:null, rootDirectory:null}, target:"production"}' > payload.json
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          TEAM_ID: team_L7CqWfCZ7WbqVUe08dJj7TGM
+        run: |
+          code=$(curl -sS -o resp.json -w "%{http_code}" -X POST "https://api.vercel.com/v13/deployments?teamId=${TEAM_ID}" \
+            -H "Authorization: Bearer ${VERCEL_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @payload.json)
+          echo "HTTP ${code}"
+          jq '{id, readyState, url, alias}' resp.json
+          if [ "${code}" != "200" ]; then exit 1; fi
